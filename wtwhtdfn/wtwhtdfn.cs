@@ -3,6 +3,7 @@ using Quintessential.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using static Quintessential.CycleEvent;
 using static Quintessential.PartCycleDelegate;
 
 namespace wtwhtdfn
@@ -78,6 +79,7 @@ namespace wtwhtdfn
             QApi.AddPartTypeSectionToPanel(CitriusQOLGlyph, name);
             
             mod.AddPartTypesRenderer(Resource.PocketDisposalRender, (Part part) => part.GetType() == Resource.PocketDisposal);
+            QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.First, Resource.FastForwardTo));
         }
 
 
@@ -98,6 +100,9 @@ namespace wtwhtdfn
 
             [SettingsLabelKey("wtwhtdfn.settings.disableUnique")]
             public bool disableUnique = false;
+
+            [SettingsLabelKey("wtwhtdfn.settings.enableOutputCount")]
+            public bool enableOutputCount = false;
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.disjointSplit")]
             public Keybinding disjointSplit = new ("\\");

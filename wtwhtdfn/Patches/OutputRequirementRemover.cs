@@ -93,11 +93,11 @@ public class patch_SolutionEditorProgramPanel
 }
 
 public class patch_Sim : Sim
+
 {
+    
 
     [MonoModPublic]
-
-
     public extern bool orig_AllOutputsComplete();
 
 

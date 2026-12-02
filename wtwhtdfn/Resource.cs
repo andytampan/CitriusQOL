@@ -108,5 +108,18 @@ namespace wtwhtdfn
             }
             return true;
         }
+
+        internal static void FastForwardTo(Sim sim, CycleEvent.CycleEventExecutionType executionType)
+        {
+            if ( false /* sim.GetCycle() == 25 */)
+            {
+                SolutionEditorBase SolutionEditor = sim.solutionEditor;
+                if (SolutionEditor.GetType() == typeof(SolutionEditorScreen))
+                {
+                    SolutionEditorScreen sec = (SolutionEditorScreen)SolutionEditor;
+                    sec.ToStepping();
+                }
+            } 
+        }
     }
 }

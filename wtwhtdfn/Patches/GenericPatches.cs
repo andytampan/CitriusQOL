@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.InteropServices.Swift;
 using System.Text;
 using wtwhtdfn;
 
@@ -44,7 +45,39 @@ public class patch_PartTypeForToolbar
 
     }
 }
+[MonoModPatch("SolutionEditorBase")]
+public class patch_SolutionEditorBase_Output
+{
+    [MonoModIgnore]
 
+    public extern void orig_RenderSolution(Vector2 boardOffset, Bounds2 backgroundBounds, Bounds2 visibleBounds, bool renderProgrammablePartIndices, Maybe<List<Molecule>> ghostMolecules, bool recordedSolutionVialTextures);
+    public void RenderSolution(Vector2 boardOffset, Bounds2 backgroundBounds, Bounds2 visibleBounds, bool renderProgrammablePartIndices, Maybe<List<Molecule>> ghostMolecules, bool recordedSolutionVialTextures)
+    {
+        orig_RenderSolution(boardOffset, backgroundBounds, visibleBounds, renderProgrammablePartIndices, ghostMolecules, recordedSolutionVialTextures);
+        SolutionEditorBase seb = (SolutionEditorBase)(object)this;
+        SolutionEditorBase.class_423 class_ = new SolutionEditorBase.class_423();
+        if (seb.GetSolution().GetPuzzle().isTutorial) return;
+        foreach (Part part8 in seb.GetSolution().parts)
+        {
+            if (part8.GetType().IsOutput())
+            {
+                if (this.GetType() != typeof(SimpleSolutionEditor) && wtwhtdfn.wtwhtdfn.MQSettings.Instance.enableOutputCount )
+                {
+                    Texture texture = Assets.textures.UI.output_counter;
+                    PartSimState simState = seb.GetSimulation().GetSimState(part8);
+                    HexIndex hex = new HexIndex(0, 0);
+                    Vector2 vector6 = HexGrid.standardGrid.ToPixelCoords(part8.GlobalPosFromLocal(hex)) + boardOffset + new Vector2(-27f, -53f);
+                    string text2 = string.Format("{0}/{1}", Math.Min(simState.outputDone, part8.GetOutputCount()), part8.GetOutputCount());
+                    TextureRenderer.Render(texture, vector6);
+                    TextureRenderer.RenderText(text2, vector6 + new Vector2(28f, 7f), Assets.fonts.crimson_13, UIConsts.lightTextColor, TextAlignment.Center, 1f, 0.6f, float.MaxValue, float.MaxValue, 0, default(Color), null, int.MaxValue, false, true);
+                }
+                
+            }
+        }
+        
+    }
+
+}
 
 
 

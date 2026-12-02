@@ -52,6 +52,19 @@ public class patch_SolutionEditorProgramPanel2
         }
         Vector2 position3 = new Vector2(InputManager.screenSize.X - 55, InputManager.screenSize.Y / 2 - 80);
         wtwhtdfn.Resource.RenderCenter(Assets.textures.solution_editor.program_panel.instruction, position3);
+
+        if (bound2.Contains(InputManager.MousePos()))
+        {
+            wtwhtdfn.Resource.RenderCenter(Assets.textures.solution_editor.program_panel.instruction_highlight, position2);
+            if (InputManager.IsClickPressed(MouseButtonType.LeftClick))
+            {
+                
+            }
+
+        }
+        Vector2 position4 = new Vector2(InputManager.screenSize.X - 55, InputManager.screenSize.Y / 2 - 120);
+        wtwhtdfn.Resource.RenderCenter(Assets.textures.solution_editor.program_panel.instruction, position4);
+
         TextureRenderer.RenderText(patch_SolutionEditorScreen_TurboSpeed.cm_TurboSpeed.ToString(), position3 - new Vector2(0, 5), Assets.fonts.crimson_16_5, UIConsts.darkTextColor, TextAlignment.Center, 1f, 0.6f, float.MaxValue, float.MaxValue, 0, Color.Black, null, int.MaxValue, false, true);
 
         orig_RenderFrame(deltaTime);
