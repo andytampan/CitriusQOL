@@ -62,8 +62,34 @@ public class patch_SolutionEditorBase_Output
         }
         
     }
-
 }
+
+
+public class patch_PartTypeForToolbar
+{
+    [MonoModIgnore]
+    public extern static PartTypeForToolbar orig_Make(PartType type, int indexOfType, bool isAvailable, bool hasPerms);
+
+
+    public static PartTypeForToolbar Make(PartType type, int indexOfType, bool isAvailable, bool hasPerms)
+    {
+
+        return orig_Make(type, indexOfType, isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUnique , hasPerms);
+
+    }
+
+    [MonoModIgnore]
+    public extern static PartTypeForToolbar orig_Make(PartType type, bool isAvailable, bool hasPerms);
+
+
+    public static PartTypeForToolbar Make(PartType type, bool isAvailable, bool hasPerms)
+    {
+
+        return orig_Make(type,  isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUniqueGlyph, hasPerms);
+
+    }
+}
+
 
 
 

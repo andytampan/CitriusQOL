@@ -101,11 +101,14 @@ namespace wtwhtdfn
             [SettingsLabelKey("wtwhtdfn.settings.enableOverlap")]
             public bool enableOverlap = false;
 
+            [SettingsLabelKey("wtwhtdfn.settings.enableOutputCount")]
+            public bool enableOutputCount = false;
+
             [SettingsLabelKey("wtwhtdfn.settings.disableUnique")]
             public bool disableUnique = false;
 
-            [SettingsLabelKey("wtwhtdfn.settings.enableOutputCount")]
-            public bool enableOutputCount = false;
+            [SettingsLabelKey("wtwhtdfn.settings.disableUniqueGlyph")]
+            public bool disableUniqueGlyph = false;
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.disjointSplit")]
             public Keybinding disjointSplit = new ("\\");

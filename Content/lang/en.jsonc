@@ -21,8 +21,10 @@
     },
     "settings": {
       "enableOverlap": "Enable overlap",
-      "disableUnique": "Enable multiple input/output",
       "enableOutputCount": "Enable output counts",
+      "disableUnique": "Disable input/output limit",
+      "disableUniqueGlyph": "Disable glyph limit",
+      
       "keybinds": {
         "disjointSplit": "Disjoint track split hotkey",
         "regularSplit": "Regular track split hotkey",
