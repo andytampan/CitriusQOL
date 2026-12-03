@@ -28,58 +28,21 @@ namespace wtwhtdfn
         public static PartType GlyphOfSurrender;
         public static PartType PocketDisposal;
 
-        public static void DebuggerRender(Part part, Vector2 position, SolutionEditorBase editor, PartRenderer partRenderer)
-        {
-            Texture marker_base = Assets.textures.parts.marker_base;
-            Vector2 vector14 = (marker_base.size.ToVector2() / 2).Rounded() + new Vector2(0f, 1f);
-            partRenderer.RenderBase(marker_base, vector14);
-            partRenderer.RenderRotating(Assets.textures.parts.marker_lighting, new HexIndex(0, 0), Vector2.Zero);
-            partRenderer.RenderBase(markerDebugger, vector14);
-            // partRenderer.RenderBase(Assets.textures.parts.marker_details, vector14); //find a good icon to use for this glyph
-
-            ISim Isim = editor.GetSimulation();
-
-
-            foreach (Molecule m in Isim.GetMolecules())
-            {
-                if (m.GetAtoms().TryGetValue(part.GlobalPosFromLocal(new HexIndex(0,0)), out Atom _))
-                {
-                    var sim = (patch_Sim)Isim;
-                    patch_SolutionEditorScreen_DebuggerGlyph SEC = (patch_SolutionEditorScreen_DebuggerGlyph)sim.solutionEditor;
-                    if (SEC.simulationState == SimPlayState.Playing)
-                    {
-                        SEC.ToSteppingTransition();
-                    }
-                }
-            }
-            
-        }
-        internal static void DebuggingGlyphCode(Sim sim, CycleEvent.CycleEventExecutionType executionType)
-        {
-            foreach (Part part in sim.simulationDict.Keys)
-            {
-                if (part.GetType() == GlyphOfDebugger)
-                {
-
-                    var reference = sim.FindAtomRelative(part, new HexIndex(0, 0));
-                    if (reference.HasValue())
-                    {
-                        debuggerGlyphActive = false;
-                        patch_SolutionEditorScreen_DebuggerGlyph sec = (patch_SolutionEditorScreen_DebuggerGlyph)sim.solutionEditor;
-                        sec.ToSteppingTransition();
-
-                    }
-                }
-            }
-
-
-        }
 
         public static Texture markerSquare;
         internal static Texture markerDebugger;
         internal static Texture markerSurrender;
         internal static Texture markerDisposal;
 
+        internal static void DebuggerRender(Part part, Vector2 position, SolutionEditorBase editor, PartRenderer partRenderer)
+        {
+            Texture marker_base = Assets.textures.parts.marker_base;
+            Vector2 vector14 = (marker_base.size.ToVector2() / 2).Rounded() + new Vector2(0f, 1f);
+            partRenderer.RenderBase(marker_base, vector14);
+            partRenderer.RenderRotating(Assets.textures.parts.marker_lighting, new HexIndex(0, 0), Vector2.Zero);
+            partRenderer.RenderBase(markerDebugger, vector14);
+
+        }
         internal static void SurrenderRender(Part part, Vector2 position, SolutionEditorBase editor, PartRenderer partRenderer)
         {
             Texture marker_base = Assets.textures.parts.marker_base;
@@ -98,28 +61,57 @@ namespace wtwhtdfn
             partRenderer.RenderBase(markerDisposal, vector14);
         }
 
-        internal static bool PocketDisposalCode(Sim sim, Part part, PartSimState simState, GlyphRecipe recipe, bool isCycleStart)
-        {
-            var reference = sim.FindAtomRelative(part, new HexIndex(0, 0));
-            if (reference.HasValue() && !reference.GetValue().isHeldByArm)
-            {
-                sim.molecules.Remove(reference.GetValue().molecule);
-                
-            }
-            return true;
-        }
+
 
         internal static void FastForwardTo(Sim sim, CycleEvent.CycleEventExecutionType executionType)
         {
-            if ( false /* sim.GetCycle() == 25 */)
+            if (!patch_SolutionEditorScreen_Pause.CycleTargetActive) return;
+            if (  sim.GetCycle() == patch_SolutionEditorScreen_Pause.CycleTarget - 1 )
             {
-                SolutionEditorBase SolutionEditor = sim.solutionEditor;
-                if (SolutionEditor.GetType() == typeof(SolutionEditorScreen))
-                {
-                    SolutionEditorScreen sec = (SolutionEditorScreen)SolutionEditor;
-                    sec.ToStepping();
-                }
+                patch_SolutionEditorScreen_Pause.Pause = true;
             } 
+        }
+
+        internal static void PocketDisposalCode(Sim sim, CycleEvent.CycleEventExecutionType executionType)
+        {
+            foreach (Part part in sim.simulationDict.Keys)
+            {
+                if (part.GetType() == PocketDisposal)
+                {
+                    int count = sim.molecules.Count;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var reference = sim.FindAtomRelative(part, new HexIndex(0, 0));
+                        if (reference.HasValue())
+                        {
+                            if (reference.HasValue() && !reference.GetValue().isHeldByArm)
+                            {
+                                sim.molecules.Remove(reference.GetValue().molecule);
+                                patch_SolutionEditorScreen_Pause.Pause = true;
+                            }
+
+                        }
+                    }
+
+                }
+            }
+        }
+
+        internal static void GlyphOfDebuggingCode(Sim sim, CycleEvent.CycleEventExecutionType executionType)
+        {
+            foreach (Part part in sim.simulationDict.Keys)
+            {
+                if (part.GetType() == GlyphOfDebugger)
+                {
+                    var reference = sim.FindAtomRelative(part, new HexIndex(0, 0));
+                    if (reference.HasValue())
+                    {
+                        debuggerGlyphActive = false;
+                        patch_SolutionEditorScreen_Pause.Pause = true;
+                    }
+
+                }
+            }
         }
     }
 }

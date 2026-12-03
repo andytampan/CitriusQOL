@@ -72,14 +72,17 @@ namespace wtwhtdfn
 
             };
             QApi.AddPartType(Instance, Resource.PocketDisposal, "pocketDisposal");
-            QApi.BindGlyphCycle(Resource.PocketDisposal, new PartCycleDelegate(PartCycleExecutionType.AfterBonder, Resource.PocketDisposalCode));
+            mod.AddPartTypesRenderer(Resource.PocketDisposalRender, (Part part) => part.GetType() == Resource.PocketDisposal);
+
+
             QApi.AddRecipe(wtwhtdfn.Instance, new GlyphRecipe(), Resource.PocketDisposal.Id, Resource.PocketDisposal.Id);
             List<PartType> CitriusQOLGlyph= [Resource.PocketDisposal, Resource.GlyphOfDebugger, Resource.GlyphOfSurrender];
             LocString name = Translate("CitriusQOL");
             QApi.AddPartTypeSectionToPanel(CitriusQOLGlyph, name);
             
-            mod.AddPartTypesRenderer(Resource.PocketDisposalRender, (Part part) => part.GetType() == Resource.PocketDisposal);
-            QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.First, Resource.FastForwardTo));
+            QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.Last, Resource.FastForwardTo));
+            QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.AfterInstructions, Resource.PocketDisposalCode));
+            QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.Last, Resource.GlyphOfDebuggingCode));
         }
 
 
