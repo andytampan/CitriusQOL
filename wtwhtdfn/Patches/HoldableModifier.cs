@@ -1,5 +1,6 @@
 ﻿using MonoMod;
 using System.Collections.Generic;
+using static PartDraggingInputMode;
 
 public class patch_PartDraggingInputMode : PartDraggingInputMode
 {
@@ -189,7 +190,36 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
                 }
             }
         }
+        bool horizontal = wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorHorizontal.Pressed();
+        bool vertical = wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorVertical.Pressed();
+        if (horizontal || vertical) 
+        {
+            var mirroredDraggedParts = new List<DraggedPart>();
 
+            foreach (var draggedPart in draggedParts)
+            {
+                var part = draggedPart.part;
+                var partType = part.GetType();
+                var clonedPart = part.Clone(solEditScrn.GetSolution(), MaybeHelper.empty);
+
+                if (!wtwhtdfn.Resource.mirrorRules.Keys.Contains(partType) || !wtwhtdfn.Resource.mirrorRules[partType](solEditScrn, clonedPart, vertical, selectedHex)) // can we mirror the part?
+                {
+                    //could not mirror the part, so the whole operation fails and we must return early
+                    Volume.PlaySound(Assets.sounds.ui_modal, 0.2f);  // 'sounds/ui_modal'
+                    return orig_Process(solEditScrn); ;
+                }
+                //else the part was mirrored, so continue
+                var mirrorDraggedPart = new DraggedPart()
+                {
+                    part = clonedPart,
+                    field_2723 = draggedPart.field_2723,
+                    field_4238 = draggedPart.field_4238,
+                };
+                mirroredDraggedParts.Add(mirrorDraggedPart);
+                
+            }
+            draggedParts = mirroredDraggedParts;
+        }
         return orig_Process(solEditScrn);
     }
 }

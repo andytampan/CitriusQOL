@@ -83,6 +83,8 @@ namespace wtwhtdfn
             QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.Last, Resource.FastForwardTo));
             QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.AfterInstructions, Resource.PocketDisposalCode));
             QApi.AddCycleEvent(new CycleEvent(CycleEventExecutionType.Last, Resource.GlyphOfDebuggingCode));
+
+            Resource.AddRule();
         }
 
 
