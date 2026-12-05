@@ -110,7 +110,11 @@ namespace wtwhtdfn
             [SettingsLabelKey("wtwhtdfn.settings.disableUniqueGlyph")]
             public bool disableUniqueGlyph = false;
 
+            [SettingsLabelKey("wtwhtdfn.settings.pauseGlyphOnce")]
+            public bool pauseGlyphOnce = false;
+
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.disjointSplit")]
+
             public Keybinding disjointSplit = new ("\\");
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.regularSplit")]
@@ -118,8 +122,16 @@ namespace wtwhtdfn
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.reverseTrack")]
             public Keybinding mirrorTrack = new(";");
+
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.mergeTrack")]
             public Keybinding mergeTrack = new("'");
+
+            [SettingsLabelKey("wtwhtdfn.settings.keybinds.mirrorHoriozntal")]
+            public Keybinding mirrorHorizontal = new("e");
+
+            [SettingsLabelKey("wtwhtdfn.settings.keybinds.mirrorHoriozntal")]
+            public Keybinding mirrorVertical = new("q");
+
         }
 
 

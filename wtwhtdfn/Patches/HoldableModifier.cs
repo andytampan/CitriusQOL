@@ -1,7 +1,5 @@
 ﻿using MonoMod;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 public class patch_PartDraggingInputMode : PartDraggingInputMode
 {
@@ -191,6 +189,7 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
                 }
             }
         }
+
         return orig_Process(solEditScrn);
     }
 }

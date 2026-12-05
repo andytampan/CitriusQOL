@@ -9,7 +9,7 @@ using System.Text;
 
 
 [MonoModPatch("SolutionEditorProgramPanel")]
-public class patch_SolutionEditorProgramPanel2
+public class patch_SolutionEditorProgramPanel_UI
 
 {
     [MonoModIgnore]

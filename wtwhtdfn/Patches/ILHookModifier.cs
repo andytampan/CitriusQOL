@@ -85,5 +85,110 @@ public class patch_SolutionEditorScreen_TurboSpeed
     }
 }
 
+[MonoModPatch("SolutionEditorProgramPanel")]
+public class patch_SolutionEditorProgramPanel_Instruction
+{
+    [MonoModILInject("RenderFrame")]
+    public static void RenderFrame(MethodDefinition method, CustomAttribute attribute)
+    {
 
+        ILCursor cursor = new(new ILContext(method));
+
+        TypeDefinition sim = MonoModRule.Modder.FindType("SolutionEditorProgramPanel").Resolve();
+        FieldDefinition showInstruction = sim.Fields.First(f => f.Name.Equals("ShowInstruction"));
+
+        cursor.TryGotoNext(MoveType.Before, instr => instr.MatchLdstr("Instrs"));
+        cursor.TryGotoPrev(MoveType.Before, instr => instr.Match(OpCodes.Brfalse));
+        cursor.EmitLdsfld(showInstruction);
+        cursor.EmitOr();
+    }
+
+    public static bool ShowInstruction = true;
+}
+
+[MonoModPatch("SolutionEditorProgramPanel")]
+public class patch_SolutionEditorProgramPanel_OutputRequirementRemover
+{
+
+    [MonoModILInject("RenderFrame")]
+    public static void RenderFrame(MethodDefinition method, CustomAttribute attribute)
+    {
+
+        ILCursor cursor = new(new ILContext(method));
+
+        cursor.TryGotoNext(MoveType.Before, instr => instr.MatchLdstr("All products must be placed."));
+
+        cursor.Index--;
+        cursor.Index--;
+        cursor.Next.OpCode = OpCodes.Br;
+        Instruction skipTo = cursor.Next;
+
+
+        cursor.Goto(0);
+        cursor.TryGotoNext(MoveType.After, instr => instr.MatchStloc(118));
+        cursor.TryGotoNext(MoveType.After, instr => instr.MatchStloc(118));
+
+        cursor.Emit(OpCodes.Br, skipTo);
+        Instruction replacement = cursor.Prev;
+        Instruction existing = cursor.Next;
+
+
+        cursor.TryGotoPrev(MoveType.Before, instr => instr.MatchStloc(118));
+        cursor.TryGotoPrev(MoveType.Before, instr => instr.MatchStloc(118));
+        cursor.Index++;
+
+        cursor.Next.Operand = replacement;
+
+    }
+}
+
+
+[MonoModPatch("SolutionEditorScreen")]
+public class patch_SolutionEditorScreen_OutputRemover
+{
+    public static float AverageSpeed = 4f;
+
+    [MonoModILInject("GetSimulationSpeed")]
+
+    public static void GetSimulationSpeed(MethodDefinition method, CustomAttribute attribute)
+    {
+
+
+        //want to make sure your code isn't secretly empty? do this
+        /* MonoModRule.Modder.Log("patching hell");
+        ILCursor cursorA = new(new ILContext(method));     
+            MonoModRule.Modder.Log(cursorA.Context);
+        */
+
+        ILCursor cursor = new(new ILContext(method));
+
+        TypeDefinition sim = MonoModRule.Modder.FindType("Sim").Resolve();
+        FieldDefinition outputsPlaced = sim.Fields.First(f => f.Name.Equals("OutputsPlaced"));
+        FieldDefinition simStartSpeed = method.DeclaringType.Fields.First(f => f.Name.Equals("AverageSpeed"));
+
+
+        cursor.Index = cursor.Index + 8;
+        var instructionEnd = cursor.Next.Operand;
+        Instruction instructionDefault;
+
+        cursor.TryGotoNext(MoveType.Before, instr => instr.MatchLdcR4(1));
+
+        cursor.Emit(OpCodes.Ldsfld, outputsPlaced);
+
+        Instruction lastPos = cursor.Next;
+        Instruction currentPos = cursor.Previous;
+
+        cursor.TryGotoPrev(MoveType.Before, instr => instr.MatchStloc0());
+        instructionDefault = (Instruction)cursor.Previous.Previous.Operand;
+        cursor.Previous.Previous.Operand = currentPos;
+
+        cursor.TryGotoNext(MoveType.Before, instr => instr == lastPos);
+        cursor.Emit(OpCodes.Brfalse_S, instructionDefault);
+        cursor.Emit(OpCodes.Ldsfld, simStartSpeed);
+        cursor.Emit(OpCodes.Stloc_0);
+        cursor.Emit(OpCodes.Br, instructionEnd);
+
+    }
+
+}
 

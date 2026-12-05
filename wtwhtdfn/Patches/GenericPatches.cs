@@ -3,33 +3,25 @@ using Mono.Cecil.Cil;
 using MonoMod;
 using MonoMod.Cil;
 using MonoMod.InlineRT;
-using Quintessential;
-using Quintessential.Settings;
-using SDL2;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using System.Reflection;
-using System.Runtime.InteropServices.Swift;
-using System.Text;
-using wtwhtdfn;
 
 
 public class patch_Solution
+{
+
+    [MonoModPatch("Solution")]
+    public extern bool orig_IsAllowedPlacement(Part part, HexIndex otherInputOutputIndex, HexIndex offset, HexRotation rotationOffset, out string errorMessage);
+
+
+    public bool IsAllowedPlacement(Part part, HexIndex otherInputOutputIndex, HexIndex offset, HexRotation rotationOffset, out string errorMessage)
     {
 
-        [MonoModPatch("Solution")]
-        public extern bool orig_IsAllowedPlacement(Part part, HexIndex otherInputOutputIndex, HexIndex offset, HexRotation rotationOffset, out string errorMessage);
-
-        
-        public bool IsAllowedPlacement(Part part, HexIndex otherInputOutputIndex, HexIndex offset, HexRotation rotationOffset, out string errorMessage)
-        {
-            
-            bool yea = orig_IsAllowedPlacement(part, otherInputOutputIndex, offset, rotationOffset, out errorMessage);
-            if (errorMessage == Translations.Translate("There is already another part here.") && wtwhtdfn.wtwhtdfn.MQSettings.Instance.enableOverlap) return true ;
-            return yea;
-        }
+        bool yea = orig_IsAllowedPlacement(part, otherInputOutputIndex, offset, rotationOffset, out errorMessage);
+        if (errorMessage == Translations.Translate("There is already another part here.") && wtwhtdfn.wtwhtdfn.MQSettings.Instance.enableOverlap) return true;
+        return yea;
+    }
 }
 [MonoModPatch("SolutionEditorBase")]
 public class patch_SolutionEditorBase_Output
@@ -47,7 +39,7 @@ public class patch_SolutionEditorBase_Output
         {
             if (part8.GetType().IsOutput())
             {
-                if (this.GetType() != typeof(SimpleSolutionEditor) && wtwhtdfn.wtwhtdfn.MQSettings.Instance.enableOutputCount )
+                if (this.GetType() != typeof(SimpleSolutionEditor) && wtwhtdfn.wtwhtdfn.MQSettings.Instance.enableOutputCount)
                 {
                     Texture texture = Assets.textures.UI.output_counter;
                     PartSimState simState = seb.GetSimulation().GetSimState(part8);
@@ -57,10 +49,10 @@ public class patch_SolutionEditorBase_Output
                     TextureRenderer.Render(texture, vector6);
                     TextureRenderer.RenderText(text2, vector6 + new Vector2(28f, 7f), Assets.fonts.crimson_13, UIConsts.lightTextColor, TextAlignment.Center, 1f, 0.6f, float.MaxValue, float.MaxValue, 0, default(Color), null, int.MaxValue, false, true);
                 }
-                
+
             }
         }
-        
+
     }
 }
 
@@ -74,7 +66,7 @@ public class patch_PartTypeForToolbar
     public static PartTypeForToolbar Make(PartType type, int indexOfType, bool isAvailable, bool hasPerms)
     {
 
-        return orig_Make(type, indexOfType, isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUnique , hasPerms);
+        return orig_Make(type, indexOfType, isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUnique, hasPerms);
 
     }
 
@@ -85,9 +77,10 @@ public class patch_PartTypeForToolbar
     public static PartTypeForToolbar Make(PartType type, bool isAvailable, bool hasPerms)
     {
 
-        return orig_Make(type,  isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUniqueGlyph, hasPerms);
+        return orig_Make(type, isAvailable || wtwhtdfn.wtwhtdfn.MQSettings.Instance.disableUniqueGlyph, hasPerms);
 
     }
+
 }
 
 
