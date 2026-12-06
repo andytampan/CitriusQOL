@@ -14,7 +14,8 @@ using System.Text;
 public class patch_Sim : Sim
 
 {
-    
+    [MonoModPublic]
+    public static readonly float collSizeEmergingAtom;
 
     [MonoModPublic]
     public extern bool orig_AllOutputsComplete();

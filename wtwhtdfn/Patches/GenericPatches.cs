@@ -1,11 +1,6 @@
-﻿using Mono.Cecil;
-using Mono.Cecil.Cil;
-using MonoMod;
-using MonoMod.Cil;
-using MonoMod.InlineRT;
+﻿using MonoMod;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 
 public class patch_Solution
@@ -23,6 +18,23 @@ public class patch_Solution
         return yea;
     }
 }
+[MonoModPatch("SolutionEditorBase")]
+
+public class patch_SolutionEditorBase_Proliferation
+{
+
+    [MonoModPublic]
+    [MonoModIgnore]
+
+    public extern static void RenderLights(LightDirTextures lightTextures, Vector2 pos, Vector2 centerOffset, float rotation);
+
+    [MonoModPublic]
+    [MonoModIgnore]
+
+    public extern static Vector2 GetPos(IntermediatePartState intermState, HexIndex hexPos);
+
+}
+
 [MonoModPatch("SolutionEditorBase")]
 public class patch_SolutionEditorBase_Output
 {
@@ -83,6 +95,10 @@ public class patch_PartTypeForToolbar
 
 }
 
-
+public class patch_EditableProgram
+{
+    [MonoModPublic]
+    public SortedDictionary<int, InstructionType> instructions;
+}
 
 

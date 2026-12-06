@@ -89,7 +89,7 @@ public class patch_SolutionEditorScreen_TurboSpeed
 public class patch_SolutionEditorProgramPanel_Instruction
 {
     [MonoModILInject("RenderFrame")]
-    public static void RenderFrame(MethodDefinition method, CustomAttribute attribute)
+    public static void RenderFrameIL(MethodDefinition method, CustomAttribute attribute)
     {
 
         ILCursor cursor = new(new ILContext(method));
@@ -103,7 +103,18 @@ public class patch_SolutionEditorProgramPanel_Instruction
         cursor.EmitOr();
     }
 
-    public static bool ShowInstruction = true;
+    [MonoModIgnore]
+    public extern void orig_RenderFrame(float deltaTime);
+
+    public void RenderFrame(float deltaTime)
+    {
+        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.showInstruction.Pressed())
+        {
+            ShowInstruction = !ShowInstruction;
+        }
+        orig_RenderFrame(deltaTime);
+    }
+    public static bool ShowInstruction = false;
 }
 
 [MonoModPatch("SolutionEditorProgramPanel")]

@@ -225,6 +225,11 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
 }
 public class patch_Part : Part
 {
+   
+
+    [MonoModPublic]
+    public HexIndex hexPos;
+
     [MonoModPublic]
     public List<HexIndex> trackHexes;
 

@@ -2,6 +2,7 @@
 using Quintessential;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace wtwhtdfn
 {
@@ -22,10 +23,15 @@ namespace wtwhtdfn
             TextureRenderer.Render(texture, position - texture.GetHalfSize());
         }
 
+        // QOL glyph
         public static PartType GlyphOfDebugger;
         public static PartType GlyphOfSurrender;
         public static PartType PocketDisposal;
 
+        //flipped vanilla glyph
+        public static PartType Proliferation;
+        public static PartType VanBerlo;
+        public static PartType Ravari;
 
         public static Texture markerSquare;
         internal static Texture markerDebugger;
@@ -151,28 +157,24 @@ namespace wtwhtdfn
         }
 
 
-        public static void mirrorOrigin(Part part, bool mirrorVert, HexIndex pivotHex) => new DynamicData(part).Set("hexPos", mirrorHex(part.GetHexPos(), mirrorVert, pivotHex));
+        public static void mirrorOrigin(Part part, bool mirrorVert, HexIndex pivotHex) => new DynamicData(part).Set("hexPos", mirrorHex(part.GetHexPos(), mirrorVert, pivotHex)); //Kudo to Isaac, this is a clever way to access private field, and it's more convenient than hooking
         public static void shiftOrigin(Part part, HexIndex shift) => new DynamicData(part).Set("hexPos", part.GetHexPos() + shift);
         public static void mirrorRotation(Part part, bool mirrorVert) => new DynamicData(part).Set("rotation", (part.GetRotation() + (mirrorVert ? HexRotation.R0 : HexRotation.R180)).Negative());
         public static void shiftRotation(Part part, HexRotation rot) => new DynamicData(part).Set("rotation", part.GetRotation() + rot);
+        public static void changePartType(Part part, PartType type) => new DynamicData(part).Set("type", type);
 
         public static void mirrorInstructions(Part part)
         {
-            var tapeDyn = new DynamicData(part.program);
-            var sortedDict = tapeDyn.Get<SortedDictionary<int, InstructionType>>("instructions");
+            patch_EditableProgram tapeDyn = (patch_EditableProgram)(object)part.program;
+            var sortedDict = tapeDyn.instructions;
             var newDict = new SortedDictionary<int, InstructionType>();
 
-            InstructionType RCW = InstructionTypes.rotateLeft;
-            InstructionType RCCW = InstructionTypes.rotateRight;
-            InstructionType PCW = InstructionTypes.pivotLeft;
-            InstructionType PCCW = InstructionTypes.pivotRight;
-            var mirrorInstr = new Dictionary<InstructionType, InstructionType>
-        {
-            {RCW,   RCCW},
-            {RCCW,  RCW},
-            {PCW,   PCCW},
-            {PCCW,  PCW},
-        };
+            var mirrorInstr = new Dictionary<InstructionType, InstructionType>();
+            mirrorInstr.Add(InstructionTypes.rotateLeft, InstructionTypes.rotateRight);
+            mirrorInstr.Add(InstructionTypes.rotateRight, InstructionTypes.rotateLeft);
+            mirrorInstr.Add(InstructionTypes.pivotLeft, InstructionTypes.pivotRight);
+            mirrorInstr.Add(InstructionTypes.pivotRight, InstructionTypes.pivotLeft);
+
             foreach (var kvp in sortedDict)
             {
                 var instruction = kvp.Value;
@@ -182,14 +184,14 @@ namespace wtwhtdfn
                 }
                 newDict.Add(kvp.Key, instruction);
             }
-            tapeDyn.Set("field_2415", newDict);
+            tapeDyn.instructions = newDict;
         }
 
         public static Func<SolutionEditorScreen, Part, bool, HexIndex, bool> mirrorVerticalPart(float x) => (ses, part, mirrorVert, pivot) =>
             {
                 mirrorSimplePart(ses, part, mirrorVert, pivot);
                 var shift = new HexIndex((int)(2 * x), 0).Rotated(part.GetRotation());
-                
+
 
                 shiftOrigin(part, shift);
                 shiftRotation(part, HexRotation.R180);
@@ -221,11 +223,64 @@ namespace wtwhtdfn
             return true;
         }
 
+        public static bool mirrorTrack(SolutionEditorScreen ses, Part part, bool mirrorVert, HexIndex pivot)
+        {
+            patch_Part patchedPart = part as patch_Part;
+            var track = patchedPart.trackHexes;
+            for (int i = 0; i < track.Count; i++)
+            {
+                track[i] = mirrorHex(track[i], mirrorVert, track[0]);
+            }
+            var referenceHex = track[0];
+            for (int i = 0; i < track.Count; i++)
+            {
+                track[i] = track[i] - referenceHex;
+            }
+            patchedPart.hexPos = mirrorHex(patchedPart.hexPos + referenceHex, mirrorVert, pivot);
+            return true;
+        }
+
+
+ 
+
+        public static bool mirrorCustomGlyph(SolutionEditorScreen ses, Part part, bool mirrorVert, HexIndex pivot)
+        {
+
+            if (wtwhtdfn.MQSettings.Instance.enableFlippedGlyph && mirrorTypes.ContainsKey(part.GetType()))
+            {
+                changePartType(part, mirrorTypes[part.GetType()].Item1);
+
+            }
+            mirrorTypes[part.GetType()].Item2(ses, part, mirrorVert, pivot);
+            return true;
+        }
+
+        public static bool mirrorWheel(SolutionEditorScreen ses, Part part, bool mirrorVert, HexIndex pivot)
+        {
+            mirrorInstructions(part);
+            mirrorSingleton(ses, part, mirrorVert, pivot);
+            shiftRotation(part, new HexRotation(-part.GetRotation().Clamped06().GetNumberOfTurns() * 2));
+
+            return true;
+        }
+
         internal static Dictionary<PartType, Func<SolutionEditorScreen, Part, bool, HexIndex, bool>> mirrorRules;
 
+        internal static Dictionary<PartType, Tuple<PartType, Func<SolutionEditorScreen, Part, bool, HexIndex, bool>>> mirrorTypes;
+
+
+
+        public static void addMirrorGlyph(PartType part1, PartType part2, Func<SolutionEditorScreen, Part, bool, HexIndex, bool> action)
+        {
+            mirrorTypes.Add(part1, new(part2, action));
+            mirrorTypes.Add(part2, new(part1, action));
+            addRule(part1, mirrorCustomGlyph);
+            addRule(part2, mirrorCustomGlyph);
+        }
         public static void AddRule()
         {
             mirrorRules = new();
+            mirrorTypes = new();
             //add vanilla mirror rules
 
             //mechanisms
@@ -234,8 +289,7 @@ namespace wtwhtdfn
             addRule(PartTypes.triArm, mirrorVanillaArm);
             addRule(PartTypes.hexArm, mirrorVanillaArm);
             addRule(PartTypes.pistonArm, mirrorVanillaArm);
-            // addRule(PartTypes.berlosWheel, mirrorVanBerlo);
-            // addRule(PartTypes.track, mirrorTrack);
+            addRule(PartTypes.track, mirrorTrack);
 
             //simple glyphs
             addRule(PartTypes.equilibriumGlyph, mirrorSingleton);
@@ -255,12 +309,116 @@ namespace wtwhtdfn
             addRule(PartTypes.unificationGlyph, mirrorSimplePart);
             addRule(PartTypes.dispersionGlyph, mirrorVerticalPart0_0);
 
+            //drm glyph
+            addRule(PartTypes.rejectionGlyph, mirrorSimplePart);
+            addRule(PartTypes.divisionGlyph, mirrorSimplePart);
+
+            //chiral glyph with dedicated glyph for it
+            addMirrorGlyph(PartTypes.proliferationGlyph, Proliferation, mirrorVerticalPart0_5);
+            addMirrorGlyph(PartTypes.berlosWheel, VanBerlo, mirrorWheel);
+            addMirrorGlyph(PartTypes.ravarisWheel, Ravari, mirrorWheel);
+
+            // variable shape is a hassle
+            addRule(PartTypes.conduit, mirrorConduit);
+            addRule(PartTypes.input, mirrorSimplePart);
+            addRule(PartTypes.normalOutput, mirrorSimplePart);
+            addRule(PartTypes.repeatingOutput, mirrorSimplePart);
+
             //parts that may or may not be mirror-able
-            //addRule(PartTypes.IOConduit(), mirrorConduit);
+            // addRule(PartTypes.conduit, mirrorConduit);
             //addRule(PartTypes.IOInput(), mirrorStandardIO);
             //addRule(PartTypes.IOOutputStandard(), mirrorStandardIO);
             //addRule(PartTypes.IOOutputInfinite(), mirrorInfiniteOutput);
         }
+        public static bool mirrorConduit(SolutionEditorScreen ses, Part part, bool mirrorVert, HexIndex pivot)
+        {
+            //vanilla conduits have an edge between every pair of adjacent hexes
+            //so we need only check the hex footprint
+            //(at least, until conduits with special edge sets become prolific
 
+            HexIndex origin = part.GetHexPos();
+            HexRotation rot = part.GetRotation();
+            var startFootprint = part.GetConduitHexes();
+            List<HexIndex> targetFootprint = new();
+            foreach (var hex in startFootprint)
+            {
+                targetFootprint.Add(mirrorHex(hex, mirrorVert, pivot));
+            }
+
+            var transforms = getFootprintTransformations(startFootprint, origin, targetFootprint);
+            bool canMirror = transforms.Count > 0;
+            if (canMirror)
+            {
+                shiftRotation(part, transforms.First().Key);
+                shiftOrigin(part, transforms.First().Value);
+            }
+            return canMirror;
+        }
+
+        public static Dictionary<HexRotation, HexIndex> getFootprintTransformations(List<HexIndex> startList, HexIndex pivot, List<HexIndex> targetList)
+        {
+            var ret = new Dictionary<HexRotation, HexIndex>();
+            // if the footprints have different sizes, then no translation is possible, so return early
+            if (startList.Count != targetList.Count) return ret;
+            // if the footprint is null, then all translations work, so return early
+            var count = targetList.Count;
+            if (count == 0)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    ret.Add(new HexRotation(i), new HexIndex(0, 0));
+                }
+                return ret;
+            }
+
+            //otherwise, let the real work begin
+            var targetSum = new HexIndex(0, 0);
+            foreach (var hex in targetList)
+            {
+                targetSum += hex;
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                var rotation = new HexRotation(i);
+                List<HexIndex> rotList = new();
+                foreach (var hex in startList)
+                {
+                    rotList.Add(hex.RotatedAround(pivot, rotation));
+                }
+
+                // the question at hand: can we translate rotList into targetList?
+                // if rotList can be translated into targetList,
+                // it'd be by some unique vector V
+                // but then we have [rotSum + count*V = targetSum]
+                // and we can solve for V
+                //     note: if rotList can NOT be translated into targetList,
+                // this equation might work for some V anyway,
+                // so we need to verify V once we find it
+                var rotSum = new HexIndex(0, 0);
+                foreach (var hex in rotList)
+                {
+                    rotSum += hex;
+                }
+
+                var sum = targetSum - rotSum;
+                if (sum.Q % count != 0 || sum.R % count != 0) continue;
+                //else, we MIGHT have valid transformation!
+                //check the translation to see if it works
+                var translation = new HexIndex(sum.Q / count, sum.R / count);
+
+                if (rotList.Any(x => !targetList.Contains(x + translation)))
+                {
+                    //the translation doesn't work
+                    continue;
+                }
+                else
+                {
+                    //the translation is valid!
+                    ret.Add(rotation, translation);
+                }
+            }
+            return ret;
+        }
     }
 }
