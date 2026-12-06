@@ -16,7 +16,45 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
     public extern Maybe<IInputMode> orig_Process(SolutionEditorScreen solEditScrn);
     public Maybe<IInputMode> Process(SolutionEditorScreen solEditScrn)
     {
-        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.mergeTrack.Pressed())
+        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.trackModifierHotkey.Pressed() && InputManager.IsModifierKeyHeld(ModifierKeyType.Alt) && InputManager.IsModifierKeyHeld(ModifierKeyType.Shift))
+        {
+            if (draggedParts.Count == 1)
+            {
+                Part track = draggedParts[0].part;
+                if (track.GetType() == PartTypes.track)
+                {
+                    patch_Part oldPart = track as patch_Part;
+
+                    patch_Part newPart = new Part(PartTypes.track, false) as patch_Part;
+
+                    var coordinate = oldPart.GetHexPos();
+                    newPart.SetHexPosAndUpdate(coordinate);
+                    if (oldPart.trackHexes.Count < 2) return orig_Process(solEditScrn);
+
+
+                    foreach (HexIndex hex in oldPart.trackHexes)
+                    {
+
+                        if (hex != selectedHex - coordinate) newPart.AddTrackFront(hex);
+
+                    }
+                    if (newPart.trackHexes.Count > 1)
+                    {
+                        newPart.RemoveTrackBack();
+                    }
+
+                    newPart.trackHexes.Reverse();
+                    draggedParts.Clear();
+
+                    DraggedPart draggedPart = new DraggedPart();
+                    draggedPart.part = newPart;
+                    draggedParts.Add(draggedPart);
+
+                    Volume.PlaySound(Assets.sounds.glyph_unbonding, 1);
+                }
+            }
+        }
+        else if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.trackModifierHotkey.Pressed() && InputManager.IsModifierKeyHeld(ModifierKeyType.Alt))
         {
             if (draggedParts.Count == 2)
             {
@@ -72,20 +110,7 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
                 }
             }
         }
-        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorTrack.Pressed())
-        {
-            if (draggedParts.Count == 1)
-            {
-                Part track = draggedParts[0].part;
-                if (track.GetType() == PartTypes.track)
-                {
-                    patch_Part oldpart = draggedParts[0].part as patch_Part;
-                    oldpart.trackHexes.Reverse();
-                    Volume.PlaySound(Assets.sounds.click_button, 1);
-                }
-            }
-        }
-        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.regularSplit.Pressed())
+        else if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.trackModifierHotkey.Pressed() && InputManager.IsModifierKeyHeld(ModifierKeyType.Shift))
         {
             if (draggedParts.Count == 1)
             {
@@ -151,45 +176,21 @@ public class patch_PartDraggingInputMode : PartDraggingInputMode
                     Volume.PlaySound(Assets.sounds.glyph_unbonding, 1);
                 }
             }
-        }
-        if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.disjointSplit.Pressed())
-        {
-            if (draggedParts.Count == 1)
+            if (wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorTrack.Pressed() && InputManager.IsModifierKeyHeld(ModifierKeyType.Alt))
             {
-                Part track = draggedParts[0].part;
-                if (track.GetType() == PartTypes.track)
+                if (draggedParts.Count == 1)
                 {
-                    patch_Part oldPart = track as patch_Part;
-
-                    patch_Part newPart = new Part(PartTypes.track, false) as patch_Part;
-
-                    var coordinate = oldPart.GetHexPos();
-                    newPart.SetHexPosAndUpdate(coordinate);
-                    if (oldPart.trackHexes.Count < 2) return orig_Process(solEditScrn);
-
-
-                    foreach (HexIndex hex in oldPart.trackHexes)
+                    Part track = draggedParts[0].part;
+                    if (track.GetType() == PartTypes.track)
                     {
-
-                        if (hex != selectedHex - coordinate) newPart.AddTrackFront(hex);
-
+                        patch_Part oldpart = draggedParts[0].part as patch_Part;
+                        oldpart.trackHexes.Reverse();
+                        Volume.PlaySound(Assets.sounds.click_button, 1);
                     }
-                    if (newPart.trackHexes.Count > 1)
-                    {
-                        newPart.RemoveTrackBack();
-                    }
-
-                    newPart.trackHexes.Reverse();
-                    draggedParts.Clear();
-
-                    DraggedPart draggedPart = new DraggedPart();
-                    draggedPart.part = newPart;
-                    draggedParts.Add(draggedPart);
-
-                    Volume.PlaySound(Assets.sounds.glyph_unbonding, 1);
                 }
             }
         }
+       
         bool horizontal = wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorHorizontal.Pressed();
         bool vertical = wtwhtdfn.wtwhtdfn.MQSettings.Instance.mirrorVertical.Pressed();
         if (horizontal || vertical) 

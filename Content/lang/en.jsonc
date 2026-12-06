@@ -25,7 +25,7 @@
       "disableUnique": "Disable input/output limit",
       "disableUniqueGlyph": "Disable glyph limit",
       "enableFlippedGlyph": "Enable reversed glyph for mirror tools",
-      "pauseOnlyOnce": "Glyph of Debugging activate only once",
+      "pauseGlyphOnce": "Glyph of Debugging activate only once",
       
       "keybinds": {
         "disjointSplit": "Disjoint track split hotkey",
@@ -33,7 +33,8 @@
         "reverseTrack": "Reverse track hotkey",
         "mergeTrack": "Merge track hotkey",
         "mirrorHorizontal": "Horizontal mirror hotkey",
-        "mirrorVertical": "Vertical mirror hotkey"
+        "mirrorVertical": "Vertical mirror hotkey",
+        "showInstruction": "Toggle instruction hotkey"
       }
     }
 

@@ -225,18 +225,11 @@ namespace wtwhtdfn
             [SettingsLabelKey("wtwhtdfn.settings.pauseGlyphOnce")]
             public bool pauseGlyphOnce = false;
 
-            [SettingsLabelKey("wtwhtdfn.settings.keybinds.disjointSplit")]
-
-            public Keybinding disjointSplit = new ("\\");
-
-            [SettingsLabelKey("wtwhtdfn.settings.keybinds.regularSplit")]
-            public Keybinding regularSplit = new("/");
+            [SettingsLabelKey("wtwhtdfn.settings.keybinds.trackModifierHotkey")]
+            public Keybinding trackModifierHotkey = new ("w");
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.reverseTrack")]
-            public Keybinding mirrorTrack = new(";");
-
-            [SettingsLabelKey("wtwhtdfn.settings.keybinds.mergeTrack")]
-            public Keybinding mergeTrack = new("'");
+            public Keybinding mirrorTrack = new("r");
 
             [SettingsLabelKey("wtwhtdfn.settings.keybinds.mirrorHorizontal")]
             public Keybinding mirrorHorizontal = new("e");
